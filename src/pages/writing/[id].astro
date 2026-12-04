@@ -10,7 +10,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
 ---
-<Base title={d.title} description={d.description}>
+<Base title={d.title} description={d.description} date={d.date}>
   <article class="article narrow">
     <a class="back" href="/writing/">← writing</a>
     <h1>{d.title}</h1>

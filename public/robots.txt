@@ -1,0 +1,5 @@
+# every crawler can read every page, and here is the list of pages
+User-agent: *
+Allow: /
+
+Sitemap: https://chaimagharbi.com/sitemap-index.xml

@@ -8,10 +8,11 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "5.18.2",
     "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource/source-code-pro": "5.3.1",
     "@fontsource/source-sans-3": "5.3.1",
     "@fontsource/source-serif-4": "5.3.1",
-    "@fontsource/source-code-pro": "5.3.1"
+    "astro": "5.18.2"
   }
 }
