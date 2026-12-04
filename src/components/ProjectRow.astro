@@ -9,8 +9,9 @@ const Tag = d.page ? "a" : "div";
 <Tag class="row" href={d.page ? `/projects/${project.id}/` : undefined}>
   <div class="stat"><b>{d.stat}</b><span>{d.statLabel}</span></div>
   <div>
-    <div class="title">{d.title}{d.page && <i>→</i>}</div>
-    <div class="desc">{d.summary}</div>
+    <!-- no page of its own: the title goes to the repo, and the summary can hold a link -->
+    <div class="title">{!d.page && d.repo ? <a href={d.repo}>{d.title}</a> : d.title}{d.page && <i>→</i>}</div>
+    <div class="desc" set:html={d.summary} />
     <div class="tools">{d.tools.join(" · ")}</div>
   </div>
 </Tag>
