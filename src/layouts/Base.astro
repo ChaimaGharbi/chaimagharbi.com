@@ -19,8 +19,17 @@ const path = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <!-- link previews (WhatsApp, LinkedIn, Messenger, Slack...): title, text and picture of the card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Chaima Gharbi" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Chaima Gharbi: I build AI and data systems that keep running." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {posts.length > 0 && <link rel="alternate" type="application/rss+xml" title="Chaima Gharbi" href="/rss.xml" />}
     <!-- visit counter (GoatCounter): no cookies, no personal data, dashboard at chaimagharbi.goatcounter.com -->
