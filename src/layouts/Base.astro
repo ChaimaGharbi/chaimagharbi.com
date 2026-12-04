@@ -23,6 +23,8 @@ const path = Astro.url.pathname;
     <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {posts.length > 0 && <link rel="alternate" type="application/rss+xml" title="Chaima Gharbi" href="/rss.xml" />}
+    <!-- visit counter (GoatCounter): no cookies, no personal data, dashboard at chaimagharbi.goatcounter.com -->
+    <script is:inline data-goatcounter="https://chaimagharbi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script is:inline>
       // apply the saved theme before the page paints, so it never flashes
       try {
@@ -34,7 +36,10 @@ const path = Astro.url.pathname;
   <body>
     <div class="page">
       <header class="top">
-        <a class="name" href="/">Chaima Gharbi<small>ai · data</small></a>
+        <a class="name" href="/" aria-label="Chaima Gharbi, home">
+          <svg class="logo" viewBox="24 10 88 100" aria-hidden="true"><path d="M49,19 L55,29 C58,28.2 62,28.2 65,29 L71,19 Q73,16.5 73.4,20 L74,33 C77.5,38 77,44.5 72.5,48.5 C84,56 92,72 91,88 C90,100 82,106 70,106 L44,106 C36,106 30,101 30,92 C30,74 38,57 47.5,48.5 C43,44.5 42.5,38 46,33 L46.6,20 Q47,16.5 49,19 Z"/><path class="tail" d="M88,96 C98,96 106,90 106,80 C106,72 101,68 96,70"/></svg>
+          <span>Chaima Gharbi</span><small>ai · data</small>
+        </a>
         <nav>
           <a href="/#work">work</a>
           <a href="/projects/" aria-current={path.startsWith("/projects") ? "page" : undefined}>projects</a>

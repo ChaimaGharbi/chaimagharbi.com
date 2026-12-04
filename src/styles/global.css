@@ -232,3 +232,13 @@ html { scroll-behavior: smooth; }
 .cta .cv-list a { border: 0; padding: 8px 12px; font-weight: 400; border-radius: 6px; transform: none; }
 .top nav .cv-list a { color: var(--text); }
 .cta { position: relative; z-index: 5; }
+
+/* logo: aubergine cat in light mode, mauve in dark mode, tail the same colour */
+:root { --logo: #5b2a4e; }
+:root[data-theme="dark"] { --logo: #b98aac; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --logo: #b98aac; } }
+.name { display: inline-flex; align-items: center; gap: 9px; }
+.logo { width: 26px; height: 30px; flex: none; }
+.logo path { fill: var(--logo); }
+.logo .tail { fill: none; stroke: var(--logo); stroke-width: 7; stroke-linecap: round; }
+.name small { margin-left: 2px; }
