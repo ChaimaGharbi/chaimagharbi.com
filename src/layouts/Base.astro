@@ -1,0 +1,75 @@
+---
+import "../styles/global.css";
+import { getCollection } from "astro:content";
+import CvMenu from "../components/CvMenu.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = "AI and data engineer. LLM agents, RAG and real-time data pipelines." } = Astro.props;
+const fullTitle = title ? `${title} · Chaima Gharbi` : "Chaima Gharbi";
+const posts = await getCollection("writing", ({ data }) => !data.draft);
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {posts.length > 0 && <link rel="alternate" type="application/rss+xml" title="Chaima Gharbi" href="/rss.xml" />}
+    <script is:inline>
+      // apply the saved theme before the page paints, so it never flashes
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <a class="name" href="/">Chaima Gharbi<small>ai · data</small></a>
+        <nav>
+          <a href="/#work">work</a>
+          <a href="/projects/" aria-current={path.startsWith("/projects") ? "page" : undefined}>projects</a>
+          {posts.length > 0 && <a href="/writing/" aria-current={path.startsWith("/writing") ? "page" : undefined}>writing</a>}
+          <CvMenu label="cv" />
+          <button class="mode" type="button" aria-label="Switch light or dark mode"><span></span></button>
+        </nav>
+      </header>
+      <slot />
+      <footer class="foot-site">
+        <span>{new Date().getFullYear()} · Chaima Gharbi</span>
+        <span>
+          <a href="https://github.com/ChaimaGharbi">github</a> ·
+          <a href="https://linkedin.com/in/chaima-gharbi-b22025271">linkedin</a>
+          {posts.length > 0 && <> · <a href="/rss.xml">rss</a></>}
+        </span>
+      </footer>
+    </div>
+    <script is:inline>
+      // close an open cv menu when clicking anywhere else or pressing Escape
+      document.addEventListener("click", (e) => {
+        document.querySelectorAll("details.cv-menu[open]").forEach((d) => { if (!d.contains(e.target)) d.removeAttribute("open"); });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") document.querySelectorAll("details.cv-menu[open]").forEach((d) => d.removeAttribute("open"));
+      });
+      document.querySelector(".mode").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

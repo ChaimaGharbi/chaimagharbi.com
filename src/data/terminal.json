@@ -1,0 +1,26 @@
+{
+  "_comment": "Real lines copied from the VM logs. Update by hand for now; later the VM publishes them itself.",
+  "host": "ubuntu@oracle-vm: ~/data",
+  "updated": "2026-12-04",
+  "blocks": [
+    {
+      "command": "tail -2 poller.log",
+      "lines": [
+        "2026-11-28T10:52:01Z status=ok http=200 total=5.0s",
+        "2026-11-28T10:54:01Z status=ok http=200 total=7.9s"
+      ]
+    },
+    {
+      "command": "grep \"gold day\" gold.log | tail -1",
+      "lines": ["gold day 2026-12-01 status=ok rows=22970 lines=1915"]
+    },
+    {
+      "command": "grep \"done:\" archive.log | tail -1",
+      "lines": ["done: 24 ok, 0 failed"]
+    },
+    {
+      "command": "grep -c \"status=\" poller.log",
+      "lines": ["13014"]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import Terminal from "../components/Terminal.astro";
+import ProjectRow from "../components/ProjectRow.astro";
+import CvMenu from "../components/CvMenu.astro";
+import { getCollection } from "astro:content";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection("writing", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
+
+const jobs = [
+  { when: "Mar. – Sep. 2026", role: "AI Engineer Intern", where: "Vamisec, Germany",
+    what: "I built the LLM engine behind their compliance product. Hybrid RAG, a second model that criticizes the verdicts, and a human check for the unsure ones." },
+  { when: "Jul. – Sep. 2025", role: "NLP Intern", where: "Mercedes-Benz, Germany",
+    what: "I fine-tuned transformers to search defect tickets, and added MCP tools to a LangGraph agent." },
+  { when: "Jul. – Aug. 2024", role: "MLOps Intern", where: "Hexastack, Tunis",
+    what: "I set up CI/CD for NLP model servers, versioning with DVC, and deployments on Kubernetes." },
+];
+---
+<Base>
+  <section class="hero">
+    <div>
+      <h1 class="fade">I build AI and data systems that <em>keep running</em>.</h1>
+      <p class="sub fade" style="animation-delay:.06s">I worked on LLM agents and RAG at Vamisec and Mercedes-Benz. Right now I'm building my own real-time transit pipeline, and it has been running on its own since October 2026.</p>
+      <div class="cta fade" style="animation-delay:.12s">
+        <a class="primary" href="#projects">See my work</a>
+        <CvMenu label="Download CV" variant="button" />
+      </div>
+      <p class="hint fade" style="animation-delay:.18s">these are real lines from my pipeline's logs</p>
+    </div>
+    <Terminal />
+    <a class="scroll-cue fade" style="animation-delay:.6s" href="#projects">projects <span>↓</span></a>
+  </section>
+
+  <section class="section narrow" id="projects">
+    <h2>Projects</h2>
+    {projects.map((p) => <ProjectRow project={p} />)}
+  </section>
+
+  <section class="section narrow" id="work">
+    <h2>Work</h2>
+    {jobs.map((j) => (
+      <div class="job">
+        <div class="when">{j.when}</div>
+        <div>
+          <div class="role">{j.role} <span>· {j.where}</span></div>
+          <p>{j.what}</p>
+        </div>
+      </div>
+    ))}
+    <div class="job">
+      <div class="when">2021 – 2026</div>
+      <div>
+        <div class="role">Engineer's Degree in Software Engineering <span>· INSAT, Tunis</span></div>
+        <p>5 years, Master's level.</p>
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section narrow" id="writing">
+      <h2>Writing</h2>
+      {posts.map((p) => (
+        <div class="post">
+          <a href={`/writing/${p.id}/`}>{p.data.title}</a>
+          <time datetime={p.data.date.toISOString()}>{p.data.date.toISOString().slice(0, 10)}</time>
+        </div>
+      ))}
+    </section>
+  )}
+</Base>
+
+<style>
+  .link { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+</style>

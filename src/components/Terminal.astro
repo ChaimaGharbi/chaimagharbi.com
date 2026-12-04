@@ -1,0 +1,30 @@
+---
+import data from "../data/terminal.json";
+
+// colour the parts of a log line people should notice: ok in green, numbers in amber
+function paint(line: string) {
+  let s = line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  s = s.replace(/\b(status=ok|ok)\b/g, '<span class="ok">$1</span>');
+  s = s.replace(/\b(rows|lines|total)=([\d.,]+s?)/g, '$1=<span class="n">$2</span>');
+  if (/^\d+$/.test(line)) s = `<span class="n">${s}</span>`;
+  return s;
+}
+
+// one line every 0.12 s, starting quickly
+const STEP = 0.12;
+let i = 0;
+const rows: { html: string; cls: string; delay: number }[] = [];
+for (const block of data.blocks) {
+  rows.push({ html: "$ " + block.command.replace(/&/g, "&amp;").replace(/</g, "&lt;"), cls: "cmd", delay: 0.25 + i++ * STEP });
+  for (const line of block.lines) rows.push({ html: paint(line), cls: "", delay: 0.25 + i++ * STEP });
+}
+const end = 0.25 + i * STEP;
+---
+<div class="term fade" style="animation-delay:.1s" aria-label="Recent log lines from my data pipeline">
+  <div class="bar"><span><i></i><i></i><i></i></span><span>{data.host}</span></div>
+  <div class="body">
+    {rows.map((r) => <span class={`line ${r.cls}`} style={`animation-delay:${r.delay.toFixed(2)}s`} set:html={r.html} />)}
+    <span class="line" style={`animation-delay:${end.toFixed(2)}s`}><span class="cmd">$</span> <span class="cursor"></span></span>
+  </div>
+  <div class="foot"><span>paris-transit-reliability</span><span>copied from the logs · {data.updated}</span></div>
+</div>

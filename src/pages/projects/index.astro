@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProjectRow from "../../components/ProjectRow.astro";
+import { getCollection } from "astro:content";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Projects" description="Projects by Chaima Gharbi: data pipelines and LLM systems.">
+  <section class="article narrow">
+    <h1>Projects</h1>
+    <p class="meta">what I built, and the numbers</p>
+    {projects.map((p) => <ProjectRow project={p} />)}
+  </section>
+</Base>

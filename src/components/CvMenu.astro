@@ -1,0 +1,12 @@
+---
+// a small menu: click, then pick the language. <details> works even without JavaScript
+interface Props { label: string; variant?: "nav" | "button" }
+const { label, variant = "nav" } = Astro.props;
+---
+<details class={`cv-menu ${variant}`}>
+  <summary>{label}</summary>
+  <div class="cv-list">
+    <a href="/cv/Chaima_Gharbi_CV_EN.pdf">English</a>
+    <a href="/cv/Chaima_Gharbi_CV_FR.pdf">Français</a>
+  </div>
+</details>

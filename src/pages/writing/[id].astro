@@ -1,0 +1,20 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("writing", ({ data }) => !data.draft);
+  return posts.map((p) => ({ params: { id: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+---
+<Base title={d.title} description={d.description}>
+  <article class="article narrow">
+    <a class="back" href="/writing/">← writing</a>
+    <h1>{d.title}</h1>
+    <p class="meta">{d.date.toISOString().slice(0, 10)}{d.tags.length > 0 && <> · {d.tags.join(" · ")}</>}</p>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
