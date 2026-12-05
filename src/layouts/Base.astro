@@ -52,6 +52,9 @@ const posts = await getCollection("writing", ({ data }) => !data.draft);
     <meta property="og:image:alt" content="Chaima Gharbi: I build AI and data systems that keep running." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- png copies: google wants a square icon of 48px or more, and iphones want their own -->
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {posts.length > 0 && <link rel="alternate" type="application/rss+xml" title="Chaima Gharbi" href="/rss.xml" />}
     <!-- visit counter (GoatCounter): no cookies, no personal data, dashboard at chaimagharbi.goatcounter.com -->
     <script is:inline data-goatcounter="https://chaimagharbi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

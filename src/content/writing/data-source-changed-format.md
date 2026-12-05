@@ -6,7 +6,7 @@ tags: [data engineering, paris transit]
 draft: false
 ---
 
-Every 2 minutes I record the whole Paris transit network in real time. On December 4 I did my usual morning checks, and one number didn't make sense: the disk grew 4 GB in 2 days. Normally it grows about 0.5 GB a day.
+Every 2 minutes I record the whole Paris transit network in real time, from [PRIM](https://prim.iledefrance-mobilites.fr/en/apis/idfm-ivtr-requete_globale), the open data portal of Île-de-France Mobilités. On December 4 I did my usual morning checks, and one number didn't make sense: the disk grew 4 GB in 2 days. Normally it grows about 0.5 GB a day.
 
 ## Where did it come from?
 
@@ -65,6 +65,8 @@ Same number of files, almost the same number of buses, but every snapshot is 39%
 
 I compared the field names in two snapshots, before and after. The important new one is `RecordedCalls`: the stops a bus **already passed**, with the time it **actually** left. Before, once a bus passed a stop, that stop just disappeared from the feed. Now it moves to this second list.
 
+PRIM did update its docs on December 1, the day before. They say the answer covers stops from 30 minutes before the request, but they never mention `RecordedCalls`, and in my data the stops a bus already passed go back more than 2 hours. So nothing announced it, and the docs don't really describe it either.
+
 ## Why nothing broke
 
 My cleaning step only reads the stops that are still ahead (`EstimatedCalls`), and keeps the last prediction for each stop. So I checked the shares of measured, cancelled and unreported calls before and after, and they stayed the same.
@@ -74,3 +76,11 @@ My cleaning step only reads the stops that are still ahead (`EstimatedCalls`), a
 I keep measuring the delay the same way for every day, so November and December stay comparable. The actual times go next to it, not instead of it. They'll tell me how good the last predictions were, and they're exactly the right answers a delay prediction model can learn from.
 
 What I learned: a provider can change what it sends whenever it wants. This time `df` (the command that shows how full the disk is) caught it, but next time it should be an automatic check.
+
+## Sources
+
+- [PRIM: real-time timetables for all lines (estimated-timetable)](https://prim.iledefrance-mobilites.fr/en/apis/idfm-ivtr-requete_globale), the API I record from
+- [PRIM docs: description of the service](https://prim.iledefrance-mobilites.fr/fr/aide-et-contact/documentation/prise-en-main-des-api/prise-en-main-des-api-prochains-passages/description-du-service), updated December 1
+- [PRIM docs: the time window of the answer](https://prim.iledefrance-mobilites.fr/fr/aide-et-contact/documentation/prise-en-main-des-api/prise-en-main-des-api-prochains-passages/focus-sur-les-requetes-globale-et-unitaire), updated December 1
+- [PRIM: state of the APIs](https://prim.iledefrance-mobilites.fr/en/etat-des-api), where outages show up
+- [Transit data standards portal](https://normes.transport.data.gouv.fr/), for the SIRI format behind `EstimatedCalls` and `RecordedCalls`

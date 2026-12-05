@@ -8,7 +8,7 @@ draft: false
 
 I'm building ai-radar, one place for AI news. It collects new releases, papers, models and blog posts from many sources, links the ones that belong together, and answers questions about them with sources. The first piece is an MCP server (a program that gives an AI model tools it can call). It has one tool: you give it a GitHub repo and it tells you the latest release.
 
-In July MCP changed more than it ever had. The new version, `2026-07-28`, removed sessions. I wanted my server built for that version, and I wanted to prove it. The proof took longer than the tool.
+In July MCP changed more than it ever had. The new version, [`2026-07-28`](https://modelcontextprotocol.io/specification/2026-07-28/changelog), removed sessions. I wanted my server built for that version, and I wanted to prove it. The proof took longer than the tool.
 
 ## What changed in July?
 
@@ -20,7 +20,7 @@ Now every request carries everything the server needs: the protocol version and 
 
 It's called `get_latest_release`. It takes one string, either `owner/name` or a github.com link, the way models already write repos. Inside, every spelling becomes lowercase `owner/name`. GitHub doesn't care about uppercase, but my database will.
 
-There's also an `include_prereleases` option. GitHub's `/releases/latest` skips betas, and the MCP Python SDK spent its whole v2 migration in betas. A radar built on "latest" would have seen nothing for weeks.
+There's also an `include_prereleases` option. GitHub's [`/releases/latest`](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) skips betas, and the MCP Python SDK spent its whole v2 migration in betas. A radar built on "latest" would have seen nothing for weeks.
 
 On real GitHub with no token, a release comes back in about 400 ms. A repo that doesn't exist takes 563 ms, because a 404 can mean "no such repo" or "no releases yet", and only a second call can tell.
 
@@ -35,7 +35,7 @@ Second surprise: on 2.16.0 the server card still said `MCP 2025-11-25`, the mess
 ![MCP Inspector connected with the old protocol: LEGACY badge, MCP 2025-11-25, initialize first](/images/writing/stateless-mcp-server/00-legacy-protocol.png)
 <p class="figcap">My first connection. Version 2.16.0, but the card says 2025-11-25 and the first message is the old handshake.</p>
 
-My server was fine. I sent it `server/discover` by hand and it only listed `2026-07-28`. The Inspector chose the old protocol on its own. It has a setting called Protocol Era, and the default is `legacy`, on purpose, so it doesn't probe servers behind your back. I set it to `modern`, not `auto`. `auto` falls back to the old protocol when something fails, so a success wouldn't prove anything.
+My server was fine. I sent it `server/discover` by hand and it only listed `2026-07-28`. The Inspector chose the old protocol on its own. It has a setting called [Protocol Era](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/protocol-eras), and the default is `legacy`, on purpose, so it doesn't probe servers behind your back. I set it to `modern`, not `auto`. `auto` falls back to the old protocol when something fails, so a success wouldn't prove anything.
 
 ![MCP Inspector connected with the new protocol: MODERN badge, MCP 2026-07-28, server/discover first](/images/writing/stateless-mcp-server/01-modern-protocol.png)
 <p class="figcap">Same server, Protocol Era set to modern. The first message is <code>server/discover</code>, and there's no <code>initialize</code> anywhere.</p>
@@ -87,7 +87,7 @@ With the new protocol every request worked, on either copy, and no answer had a 
 ![Terminal output of the two-copies test: every call returns 200 with the new protocol, copy B returns 404 Session not found with the old one](/images/writing/stateless-mcp-server/05-two-copies.png)
 <p class="figcap">The real run on my laptop. The tool call on copy A got <code>v2.3.0</code> from GitHub.</p>
 
-Over HTTP the Inspector also shows the headers. Every request carries `mcp-protocol-version`, `mcp-method` and `mcp-name`, so a router can see which tool is called without reading the body.
+Over [HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) the Inspector also shows the headers. Every request carries `mcp-protocol-version`, `mcp-method` and `mcp-name`, so a router can see which tool is called without reading the body.
 
 ![Request headers of a tools/call over HTTP: mcp-method, mcp-name and mcp-protocol-version](/images/writing/stateless-mcp-server/06-http-headers.png)
 <p class="figcap">A <code>tools/call</code> over HTTP. The method, the tool name and the version are all on the envelope, and there's no session id.</p>
@@ -107,3 +107,11 @@ Mixing them up is how you retry something that will never work, or count a faile
 What I learned: the protocol changed in July, but the main tool to test it still starts in the old mode. So pin your versions, write them out instead of trusting `@latest`, and set the protocol era yourself. And read your own server's answers like a model would. Mine had four spaces of indentation inside the tool description.
 
 Last test of the day, I asked my server for the latest release of its own repo. It said there wasn't one. It was right, a git tag isn't a GitHub release. I made a real one, asked again, and it said `v0.2.0`.
+
+## Sources
+
+- [MCP specification 2026-07-28: changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+- [The 2026-07-28 specification, on the MCP blog](https://blog.modelcontextprotocol.io/posts/2026-07-28/)
+- [MCP Inspector: protocol eras](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/protocol-eras)
+- [Streamable HTTP transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
+- [GitHub REST API: get the latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
