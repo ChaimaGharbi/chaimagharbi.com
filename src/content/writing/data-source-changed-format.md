@@ -63,13 +63,25 @@ Same number of files, almost the same number of buses, but every snapshot is 39%
 
 ## What changed
 
-I compared the field names in two snapshots, before and after. The important new one is `RecordedCalls`: the stops a bus **already passed**, with the time it **actually** left. Before, once a bus passed a stop, that stop just disappeared from the feed. Now it moves to this second list.
+I compared the field names in two snapshots, before and after. There's one new list, `RecordedCalls`: the stops a bus **already passed**, with the time it **actually** left.
 
-PRIM did update its docs on December 1, the day before. They say the answer covers stops from 30 minutes before the request, but they never mention `RecordedCalls`, and in my data the stops a bus already passed go back more than 2 hours. So nothing announced it, and the docs don't really describe it either.
+But that list is small. The real difference is in the old list, `EstimatedCalls`, which I thought only held stops still ahead. So I measured how far each call is from the moment of the snapshot:
+
+| Snapshot at 08 UTC | Nov 30 | Dec 3 |
+|---|---|---|
+| calls in `EstimatedCalls` | 159,014 | 177,368 |
+| already in the past | 25,782 (16%) | 79,080 (45%) |
+| more than 30 min in the past | 7,850 | 36,234 |
+| the oldest 1% | 1 hour ago | 24 hours ago |
+| calls in `RecordedCalls` | none | 4,060 |
+
+So even before, passed stops didn't really disappear. Since December 2, almost half the snapshot is stops that already happened, some from the day before. That's where the extra size comes from.
+
+PRIM did update its docs on December 1, the day before. They say the answer covers stops from 30 minutes before the request. That matches neither day, and they never mention `RecordedCalls`. So nothing announced it, and the docs don't describe it either.
 
 ## Why nothing broke
 
-My cleaning step only reads the stops that are still ahead (`EstimatedCalls`), and keeps the last prediction for each stop. So I checked the shares of measured, cancelled and unreported calls before and after, and they stayed the same.
+My cleaning step keeps the last observation of each stop call. A stop that shows up again an hour later just repeats a state I already have, and calls from the day before are dropped because each call belongs to the day of its planned time. So I checked the shares of measured, cancelled and unreported calls before and after, and they stayed the same.
 
 ## What I decided
 
