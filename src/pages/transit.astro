@@ -65,8 +65,8 @@ import Base from "../layouts/Base.astro";
 </Base>
 
 <script>
-  // where the data lives: a copy in public/ for now, the object storage url later
-  const DATA_URL = "/transit.json";
+  // where the data lives: rebuilt every night on my vm, then uploaded to object storage
+  const DATA_URL = "https://objectstorage.eu-marseille-1.oraclecloud.com/n/axvjev8cht50/b/transit-public/o/transit.json";
 
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString("en-US");
@@ -229,14 +229,17 @@ import Base from "../layouts/Base.astro";
     const c = d.coverage;
     const note = cap(c.not_measured_note);
     $("cover-note").textContent = /[.!?]$/.test(note) ? note : `${note}.`;
-    $("cover-share").textContent = `${Math.round(c.measured_share * 100)}% of all stop calls get a delay I can measure. This week's numbers come from ${c.gold_days} days of cleaned data, ${fmt(c.calls)} stop calls.`;
+    // the share comes from gold; say so only when gold doesn't cover the whole week yet
+    let share = `${Math.round(c.measured_share * 100)}% of all stop calls get a delay I can measure.`;
+    if (c.gold_days < 7) share += ` The ${Math.round(c.measured_share * 100)}% is computed on ${c.gold_days} of the 7 days.`;
+    $("cover-share").textContent = share;
   }
 
   // 5. the rules
   function drawRules(r) {
     $("rules").innerHTML = [
       `A line is ranked only if it has at least ${fmt(r.min_measured)} measured calls in the week.`,
-      `If more than ${Math.round(r.share_zero_max * 100)}% of a line's calls are exactly 0 minutes late, I don't rank it. It probably isn't really reporting delays.`,
+      `If more than ${Math.round(r.share_zero_max * 100)}% of a line's measured calls show a delay of exactly zero, it almost never reports being late, so its p90 would be 0 and it would look perfect. I don't rank it.`,
       `p90: ${esc(r.p90)}.`,
     ].map((t) => `<li>${t}</li>`).join("");
   }

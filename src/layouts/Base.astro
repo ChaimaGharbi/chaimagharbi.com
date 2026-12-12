@@ -9,7 +9,9 @@ interface Props {
   date?: Date;   // only for posts: makes the page an article for search engines
 }
 const { title, description = "AI and data engineer. LLM agents, RAG and real-time data pipelines.", date } = Astro.props;
-const fullTitle = title ? `${title} · Chaima Gharbi` : "Chaima Gharbi · AI and data engineer";
+// add my name after the title, unless it makes the tab title longer than 70 characters
+const withName = title ? `${title} · Chaima Gharbi` : "Chaima Gharbi · AI and data engineer";
+const fullTitle = title && withName.length > 70 ? title : withName;
 const path = Astro.url.pathname;
 const pageUrl = new URL(path, Astro.site).href;
 
@@ -20,7 +22,6 @@ const me = {
   name: "Chaima Gharbi",
   url: "https://chaimagharbi.com/",
   jobTitle: "AI and data engineer",
-  email: "mailto:Chaima.GH6602@gmail.com",
   alumniOf: { "@type": "CollegeOrUniversity", name: "INSAT, Institut National des Sciences Appliquées et de Technologie" },
   sameAs: ["https://github.com/ChaimaGharbi", "https://linkedin.com/in/chaima-gharbi-b22025271"],
 };
@@ -87,7 +88,7 @@ const posts = await getCollection("writing", ({ data }) => !data.draft);
         <span>
           <a href="https://github.com/ChaimaGharbi">github</a> ·
           <a href="https://linkedin.com/in/chaima-gharbi-b22025271">linkedin</a> ·
-          <a href="mailto:Chaima.GH6602@gmail.com">email</a>
+          <a href="/contact/">contact</a>
           {posts.length > 0 && <> · <a href="/rss.xml">rss</a></>}
         </span>
       </footer>

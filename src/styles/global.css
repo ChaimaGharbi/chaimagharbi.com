@@ -184,6 +184,11 @@ a.row:hover .title i { opacity: 1; transform: none; }
   .term { font-size: 11.5px; }
   .term .line { white-space: pre-wrap; word-break: break-all; }
 }
+/* phone: name on its own line, the whole menu in one row under it */
+@media (max-width: 560px) {
+  .top { flex-wrap: wrap; gap: 10px; padding: 18px 0 14px; }
+  .top nav { width: 100%; justify-content: space-between; flex-wrap: nowrap; gap: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+}
 
 /* hand-drawn diagrams inside articles: follow light and dark mode */
 .diagram { width: 100%; height: auto; margin: 8px 0 22px; font-family: var(--sans); }

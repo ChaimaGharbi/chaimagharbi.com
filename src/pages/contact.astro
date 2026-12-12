@@ -1,0 +1,94 @@
+---
+import Base from "../layouts/Base.astro";
+
+// web3forms access key: it only lets people send me a message, so it's fine in the page
+const ACCESS_KEY = "62e817d9-47ac-4160-a109-2025a2831ca4";
+---
+<Base title="Contact" description="Write to Chaima Gharbi about a job, a project or something she wrote.">
+  <section class="article narrow contact">
+    <h1>Contact</h1>
+    <p class="lede">A job, a project, a question about something I wrote? Write me here and I'll answer by email. I read every message myself.</p>
+
+    <form id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value={ACCESS_KEY} />
+      <input type="hidden" name="subject" value="New message from chaimagharbi.com" />
+      <input type="hidden" name="from_name" value="chaimagharbi.com" />
+      {/* honeypot: hidden from people, bots fill it in, and web3forms drops those messages */}
+      <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <label for="c-name">Your name</label>
+      <input id="c-name" name="name" type="text" autocomplete="name" required maxlength="120" />
+
+      <label for="c-email">Your email <span>so I can answer you</span></label>
+      <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+
+      <label for="c-message">Message</label>
+      <textarea id="c-message" name="message" rows="7" required maxlength="5000"></textarea>
+
+      <button type="submit">Send</button>
+      <p class="result" id="result" role="status" hidden></p>
+    </form>
+
+    <p class="other">You can also find me on <a href="https://linkedin.com/in/chaima-gharbi-b22025271">LinkedIn</a>.</p>
+  </section>
+</Base>
+
+<script>
+  // send without leaving the page; without javascript the form still posts normally
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  const result = document.getElementById("result")!;
+  const button = form.querySelector("button")!;
+
+  function say(text: string, bad = false) {
+    result.textContent = text;
+    result.classList.toggle("bad", bad);
+    result.hidden = false;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    button.textContent = "Sending...";
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || `http ${res.status}`);
+      form.querySelectorAll("label, input:not([type=hidden]), textarea, button").forEach((el) => ((el as HTMLElement).hidden = true));
+      say("Thanks, I'll reply soon.");
+    } catch (err) {
+      say("That didn't go through. Try again in a minute, or write me on LinkedIn.", true);
+      button.disabled = false;
+      button.textContent = "Send";
+    }
+  });
+</script>
+
+<style>
+  .contact .lede { color: var(--muted); font-size: 18px; line-height: 1.5; max-width: 34em; margin: 4px 0 28px; }
+  form { display: flex; flex-direction: column; max-width: 34em; }
+  label { font-weight: 600; font-size: 15.5px; margin: 14px 0 6px; }
+  label span { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 6px; }
+  input, textarea {
+    font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%;
+  }
+  textarea { resize: vertical; min-height: 140px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--highlight); }
+  .trap { display: none; }
+  button {
+    align-self: flex-start; margin-top: 22px; padding: 11px 22px; border-radius: 8px; cursor: pointer;
+    font: inherit; font-size: 15.5px; font-weight: 600;
+    background: var(--button); color: var(--button-text); border: 1px solid var(--button); transition: transform .15s;
+  }
+  button:hover { transform: translateY(-2px); }
+  button:disabled { opacity: .6; transform: none; cursor: default; }
+  .result { margin-top: 18px; font-size: 16px; }
+  .result.bad { color: var(--accent); }
+  .other { color: var(--muted); font-size: 15.5px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); max-width: 34em; }
+  .other a { color: var(--accent); }
+  .other a:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>
