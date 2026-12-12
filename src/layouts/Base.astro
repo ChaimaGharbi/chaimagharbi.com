@@ -78,6 +78,7 @@ const posts = await getCollection("writing", ({ data }) => !data.draft);
           <a href="/#work">work</a>
           <a href="/projects/" aria-current={path.startsWith("/projects") ? "page" : undefined}>projects</a>
           {posts.length > 0 && <a href="/writing/" aria-current={path.startsWith("/writing") ? "page" : undefined}>writing</a>}
+          <a href="/contact/" aria-current={path.startsWith("/contact") ? "page" : undefined}>contact</a>
           <CvMenu label="cv" />
           <button class="mode" type="button" aria-label="Switch light or dark mode"><span></span></button>
         </nav>
