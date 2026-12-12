@@ -1,0 +1,364 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Paris transit, this week" description="How late Paris buses and trains were this week, line by line and hour by hour. Rebuilt every night from my own recordings.">
+  <article class="article narrow transit">
+    <a class="back" href="/projects/paris-transit-reliability/">← Paris Transit Reliability</a>
+    <h1>Paris transit, this week</h1>
+    <p class="lede">Every 2 minutes I record the whole Paris transit network. Every night my server turns that into the numbers on this page: which lines were the latest this week, and at what hour.</p>
+    <p class="meta" id="status">loading the data...</p>
+    <noscript><p class="note">This page needs JavaScript to draw the charts.</p></noscript>
+
+    <div id="dash" hidden>
+      <section>
+        <h2>Worst lines this week</h2>
+        <p class="note">p90 = 1 bus in 10 is later than this.</p>
+        <div class="pick" id="mode-pick" role="group" aria-label="Show one mode">
+          <button type="button" data-mode="all" aria-pressed="true">all</button>
+          <button type="button" data-mode="bus" aria-pressed="false">bus</button>
+          <button type="button" data-mode="rail" aria-pressed="false">rail</button>
+          <button type="button" data-mode="tram" aria-pressed="false">tram</button>
+        </div>
+        <div class="bars" id="bars"></div>
+        <p class="note" id="bars-empty" hidden></p>
+      </section>
+
+      <section>
+        <h2>Delay by hour of day</h2>
+        <p class="note">Both lines are a p90, by hour in Paris time. The average line counts every line the same. A random bus counts every bus, so the busy lines weigh more.</p>
+        {/* later: a "pick your line" search box goes here and switches the chart to one line */}
+        <div id="line-pick"></div>
+        <div class="pick" id="hour-pick" role="group" aria-label="Show one line or both">
+          <button type="button" data-show="both" aria-pressed="true">both</button>
+          <button type="button" data-show="avg" aria-pressed="false">the average line</button>
+          <button type="button" data-show="rider" aria-pressed="false">a random bus</button>
+        </div>
+        <div class="chart" id="hour-chart"></div>
+        <p class="legend">
+          <span><i class="key avg"></i>the average line</span>
+          <span><i class="key rider"></i>a random bus</span>
+          <span><i class="key night"></i>few buses run at night: noisy numbers</span>
+        </p>
+        <p id="hour-sentence"></p>
+      </section>
+
+      <section>
+        <h2>What isn't measured, and why</h2>
+        <div id="skipped"></div>
+        <p id="cover-note"></p>
+        <p id="cover-share"></p>
+      </section>
+
+      <section class="rules">
+        <h2>The rules</h2>
+        <ul id="rules"></ul>
+      </section>
+
+      <section class="links">
+        <a href="/projects/paris-transit-reliability/">How the pipeline works →</a>
+        <a href="https://github.com/ChaimaGharbi/paris-transit-reliability">The code on GitHub →</a>
+      </section>
+    </div>
+
+    <div class="tip" id="tip" role="status" hidden></div>
+  </article>
+</Base>
+
+<script>
+  // where the data lives: a copy in public/ for now, the object storage url later
+  const DATA_URL = "/transit.json";
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => n.toLocaleString("en-US");
+  const min = (n) => `${n.toFixed(1)} min`;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // the file comes from outside the site, so never put its text in the page as html
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  // one tooltip for both charts: hover on a computer, tap on a phone
+  const tip = $("tip");
+  let onHide = null;
+  function tipAt(x, y, html) {
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = `${Math.min(Math.max(x - w / 2, 8), innerWidth - w - 8)}px`;
+    tip.style.top = `${y - h - 10 < 8 ? y + 14 : y - h - 10}px`;
+  }
+  function hideTip() {
+    tip.hidden = true;
+    if (onHide) onHide();
+  }
+  function hover(el, show) {
+    el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(); });
+    el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTip(); });
+    el.addEventListener("click", show);
+  }
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".bar, .hit")) hideTip(); });
+  addEventListener("scroll", hideTip, { passive: true });
+
+  // 1. status line
+  function drawStatus(d) {
+    const s = d.status;
+    const gen = new Date(d.generated);
+    const age = (Date.now() - gen.getTime()) / 864e5;
+    const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(gen);
+    const day = (iso) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00Z`));
+    const parts = [
+      age > 2 ? `<span class="warn">updated ${Math.floor(age)} days ago</span>` : `updated ${when}, Paris time`,
+      `week of ${day(d.week.from)} to ${day(d.week.to)}`,
+      `${s.days_recorded} days recorded`,
+      s.captured_last_7_days == null ? "runs captured this week: not counted yet" : `${(s.captured_last_7_days * 100).toFixed(1)}% of runs captured in the last 7 days`,
+    ];
+    $("status").innerHTML = parts.join(" · ");
+  }
+
+  // 2. worst lines, one row per line
+  function drawBars(lines, mode) {
+    const box = $("bars");
+    const shown = mode === "all" ? lines : lines.filter((l) => l.mode === mode);
+    // same scale for every filter, so a bar keeps its length
+    const top = Math.max(...lines.map((l) => l.p90_min), 1);
+    box.innerHTML = "";
+    for (const l of shown) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "bar";
+      row.innerHTML =
+        `<span class="label"><i>${esc(l.mode)}</i>${esc(l.name)}</span>` +
+        `<span class="track"><span class="fill" style="width:${(l.p90_min / top) * 100}%"></span></span>` +
+        `<span class="val">${min(l.p90_min)}</span>`;
+      const show = () => {
+        const r = row.querySelector(".fill").getBoundingClientRect();
+        tipAt(r.right, r.top, `<b>${esc(l.mode)} ${esc(l.name)}</b><br>p90 ${min(l.p90_min)}<br>median ${min(l.median_min)}<br>${fmt(l.measured)} measured calls`);
+      };
+      hover(row, show);
+      row.addEventListener("focus", show);
+      row.addEventListener("blur", hideTip);
+      box.append(row);
+    }
+    const empty = $("bars-empty");
+    empty.hidden = shown.length > 0;
+    empty.textContent = `No ${mode} line in the 15 worst this week.`;
+  }
+
+  // 3. delay by hour, drawn at the real width so the text stays readable on a phone
+  let hourShow = "both";
+  function drawHours(rows) {
+    const box = $("hour-chart");
+    const w = Math.max(box.clientWidth, 280);
+    const h = w < 520 ? 230 : 270;
+    const m = { l: 34, r: 10, t: 24, b: 26 };
+    const iw = w - m.l - m.r, ih = h - m.t - m.b;
+    const step = iw / 23;
+    const most = Math.max(...rows.flatMap((r) => [r.network_p90_min, r.riders_p90_min]));
+    const gap = most > 12 ? 4 : 2;
+    const top = Math.ceil(most / gap) * gap;
+    const x = (hr) => m.l + hr * step;
+    const y = (v) => m.t + ih - (v / top) * ih;
+    const showAvg = hourShow !== "rider", showRider = hourShow !== "avg";
+    let s = "";
+    // grey band behind the hours with too few calls
+    for (const r of rows.filter((r) => r.few_calls)) {
+      const x0 = Math.max(x(r.hour) - step / 2, m.l), x1 = Math.min(x(r.hour) + step / 2, w - m.r);
+      s += `<rect class="night" x="${x0}" y="${m.t}" width="${x1 - x0}" height="${ih}"/>`;
+    }
+    for (let v = 0; v <= top; v += gap) {
+      s += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    }
+    const every = w < 420 ? 6 : 3;
+    for (let hr = 0; hr <= 23; hr += every) s += `<text x="${x(hr)}" y="${h - 8}" text-anchor="middle">${hr}h</text>`;
+    s += `<text x="${m.l - 6}" y="${m.t - 12}" text-anchor="end">min</text>`;
+    const path = (key) => rows.map((r, i) => `${i ? "L" : "M"}${x(r.hour).toFixed(1)},${y(r[key]).toFixed(1)}`).join(" ");
+    if (showAvg) s += `<path class="ln avg" d="${path("network_p90_min")}"/>`;
+    if (showRider) s += `<path class="ln rider" d="${path("riders_p90_min")}"/>`;
+    s += `<g class="mark" visibility="hidden"><line class="guide" y1="${m.t}" y2="${m.t + ih}"/>`;
+    if (showAvg) s += `<circle class="dot avg" r="4"/>`;
+    if (showRider) s += `<circle class="dot rider" r="4"/>`;
+    s += `</g>`;
+    // one invisible column per hour, to catch the mouse and the taps
+    for (const r of rows) s += `<rect class="hit" data-hour="${r.hour}" x="${x(r.hour) - step / 2}" y="${m.t}" width="${step}" height="${ih}"/>`;
+    box.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="p90 delay by hour of day, the average line and a random bus">${s}</svg>`;
+
+    const svg = box.querySelector("svg"), mark = svg.querySelector(".mark");
+    onHide = () => mark.setAttribute("visibility", "hidden");
+    for (const hit of svg.querySelectorAll(".hit")) {
+      const r = rows.find((r) => r.hour === Number(hit.dataset.hour));
+      hover(hit, () => {
+        const cx = x(r.hour);
+        mark.querySelector(".guide").setAttribute("x1", cx);
+        mark.querySelector(".guide").setAttribute("x2", cx);
+        if (showAvg) { const c = mark.querySelector(".avg"); c.setAttribute("cx", cx); c.setAttribute("cy", y(r.network_p90_min)); }
+        if (showRider) { const c = mark.querySelector(".rider"); c.setAttribute("cx", cx); c.setAttribute("cy", y(r.riders_p90_min)); }
+        mark.setAttribute("visibility", "visible");
+        const high = Math.max(showAvg ? r.network_p90_min : 0, showRider ? r.riders_p90_min : 0);
+        const b = svg.getBoundingClientRect();
+        let html = `<b>${r.hour}h</b>`;
+        if (showAvg) html += `<br>the average line ${min(r.network_p90_min)}`;
+        if (showRider) html += `<br>a random bus ${min(r.riders_p90_min)}`;
+        html += `<br>${fmt(r.measured)} measured calls<br>${fmt(r.lines)} lines`;
+        if (r.few_calls) html += `<br><span class="warn">few calls: noisy</span>`;
+        tipAt(b.left + cx, b.top + y(high), html);
+      });
+    }
+  }
+
+  // the sentence under the chart follows the data, so it stays true every night
+  function drawHourSentence(rows) {
+    const day = rows.filter((r) => !r.few_calls);
+    const diff = (r) => r.riders_p90_min - r.network_p90_min;
+    const worst = day.reduce((a, r) => (diff(r) > diff(a) ? r : a), day[0]);
+    const p = $("hour-sentence");
+    if (!worst || diff(worst) <= 0) { p.hidden = true; return; }
+    const rush = [7, 8, 9, 16, 17, 18, 19].includes(worst.hour);
+    p.textContent = `At ${worst.hour}h a random bus is later than the average line` + (rush ? ": the busiest lines are the worst at rush hour." : ".");
+  }
+
+  // 4. what isn't measured, grouped by reason
+  function drawSkipped(d) {
+    const groups = new Map();
+    for (const l of d.not_measured) {
+      if (!groups.has(l.reason)) groups.set(l.reason, []);
+      groups.get(l.reason).push(l);
+    }
+    $("skipped").innerHTML = [...groups].map(([reason, lines]) =>
+      `<details><summary>${esc(cap(reason))} <span class="count">${lines.length} ${lines.length > 1 ? "lines" : "line"}</span></summary><ul>` +
+      lines.map((l) => `<li>${esc(l.name)} <span>${esc(l.mode)} · ${fmt(l.measured)} calls</span></li>`).join("") +
+      `</ul></details>`
+    ).join("");
+    const c = d.coverage;
+    const note = cap(c.not_measured_note);
+    $("cover-note").textContent = /[.!?]$/.test(note) ? note : `${note}.`;
+    $("cover-share").textContent = `${Math.round(c.measured_share * 100)}% of all stop calls get a delay I can measure. This week's numbers come from ${c.gold_days} days of cleaned data, ${fmt(c.calls)} stop calls.`;
+  }
+
+  // 5. the rules
+  function drawRules(r) {
+    $("rules").innerHTML = [
+      `A line is ranked only if it has at least ${fmt(r.min_measured)} measured calls in the week.`,
+      `If more than ${Math.round(r.share_zero_max * 100)}% of a line's calls are exactly 0 minutes late, I don't rank it. It probably isn't really reporting delays.`,
+      `p90: ${esc(r.p90)}.`,
+    ].map((t) => `<li>${t}</li>`).join("");
+  }
+
+  // the filter buttons: one pressed at a time
+  function pick(group, onPick) {
+    const buttons = $(group).querySelectorAll("button");
+    for (const b of buttons) b.addEventListener("click", () => {
+      for (const o of buttons) o.setAttribute("aria-pressed", String(o === b));
+      hideTip();
+      onPick(b.dataset);
+    });
+  }
+
+  async function main() {
+    let d;
+    try {
+      const res = await fetch(DATA_URL, { cache: "no-cache" });
+      if (!res.ok) throw new Error(`http ${res.status}`);
+      d = await res.json();
+    } catch (e) {
+      $("status").innerHTML = `<span class="warn">data unavailable</span>`;
+      return;
+    }
+    drawStatus(d);
+    $("dash").hidden = false;
+    drawBars(d.worst_lines, "all");
+    pick("mode-pick", (ds) => drawBars(d.worst_lines, ds.mode));
+    const rows = [...d.by_hour].sort((a, b) => a.hour - b.hour);
+    drawHours(rows);
+    drawHourSentence(rows);
+    pick("hour-pick", (ds) => { hourShow = ds.show; drawHours(rows); });
+    // redraw when the width changes (phone turned, window resized)
+    let lastW = 0;
+    new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width);
+      if (w !== lastW) { lastW = w; drawHours(rows); }
+    }).observe($("hour-chart"));
+    drawSkipped(d);
+    drawRules(d.rules);
+  }
+  main();
+</script>
+
+<style is:global>
+  /* only for the transit page; colours come from the site variables, so dark mode just works */
+  :root { --warn: #9a5b00; }
+  :root[data-theme="dark"] { --warn: #e3b26b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn: #e3b26b; } }
+
+  .transit .lede { color: var(--muted); font-size: 18px; line-height: 1.5; max-width: 36em; margin: 4px 0 10px; }
+  .transit .warn { color: var(--warn); }
+  .transit h2 { font-size: 21px; font-weight: 600; margin: 40px 0 4px; }
+  .transit .note { color: var(--muted); font-size: 15.5px; margin-bottom: 12px; }
+  .transit p { margin-bottom: 10px; }
+
+  /* filters: plain words, the picked one underlined */
+  .transit .pick { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 10px; }
+  .transit .pick button {
+    background: none; border: 0; border-bottom: 1.5px solid transparent; padding: 2px 0; cursor: pointer;
+    font-family: var(--mono); font-size: 13px; color: var(--muted);
+  }
+  .transit .pick button:hover { color: var(--text); }
+  .transit .pick button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+  /* worst lines */
+  .transit .bar {
+    display: grid; grid-template-columns: 13em 1fr 5.5em; gap: 14px; align-items: center; width: 100%;
+    padding: 7px 0; background: none; border: 0; border-bottom: 1px solid var(--line);
+    font: inherit; font-size: 15.5px; color: inherit; text-align: left; cursor: pointer;
+  }
+  .transit .bar .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .transit .bar .label i { font-style: normal; font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-right: 8px; }
+  .transit .bar .track { height: 10px; }
+  .transit .bar .fill { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .transit .bar .val { font-family: var(--mono); font-size: 13px; color: var(--muted); text-align: right; }
+  .transit .bar:hover .label, .transit .bar:focus-visible .label { color: var(--accent); }
+
+  /* hour chart */
+  .transit .chart { width: 100%; margin-top: 4px; }
+  .transit .chart svg { display: block; touch-action: pan-y; }
+  .transit .chart text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .transit .chart .grid { stroke: var(--line); }
+  .transit .chart .night { fill: var(--line); opacity: .6; }
+  .transit .chart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .transit .chart .ln.avg { stroke: var(--text); stroke-dasharray: 5 4; }
+  .transit .chart .ln.rider { stroke: var(--accent); }
+  .transit .chart .guide { stroke: var(--muted); stroke-width: 1; }
+  .transit .chart .dot.avg { fill: var(--text); }
+  .transit .chart .dot.rider { fill: var(--accent); }
+  .transit .chart .hit { fill: transparent; }
+  .transit .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted); margin: 8px 0 14px; }
+  .transit .legend .key { display: inline-block; width: 18px; margin-right: 7px; vertical-align: middle; }
+  .transit .legend .key.avg { border-top: 2px dashed var(--text); }
+  .transit .legend .key.rider { border-top: 2px solid var(--accent); }
+  .transit .legend .key.night { width: 12px; height: 12px; background: var(--line); }
+
+  /* what isn't measured */
+  .transit details { border-bottom: 1px solid var(--line); padding: 9px 0; }
+  .transit details:first-child { border-top: 1px solid var(--line); }
+  .transit summary { cursor: pointer; font-size: 15.5px; }
+  .transit summary .count { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+  .transit details ul { list-style: none; padding: 8px 0 2px 18px; }
+  .transit details li { font-size: 15px; padding: 2px 0; }
+  .transit details li span { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-left: 8px; }
+  #skipped { margin: 10px 0 16px; }
+
+  .transit .rules ul { padding-left: 20px; color: var(--muted); font-size: 15px; }
+  .transit .rules li { margin-bottom: 4px; }
+  .transit .links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .transit .links a { color: var(--accent); }
+  .transit .links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* tooltip */
+  .transit .tip {
+    position: fixed; z-index: 20; pointer-events: none; max-width: 240px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 11px;
+    font-size: 13.5px; line-height: 1.45; box-shadow: 0 12px 30px rgba(0,0,0,.14);
+  }
+
+  @media (max-width: 560px) {
+    .transit .bar { grid-template-columns: 1fr auto; gap: 4px 10px; }
+    .transit .bar .track { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

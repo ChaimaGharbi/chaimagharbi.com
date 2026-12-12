@@ -1,0 +1,401 @@
+{
+  "generated": "2026-12-12T16:04:53+00:00",
+  "week": {
+    "from": "2026-12-05",
+    "to": "2026-12-11"
+  },
+  "status": {
+    "last_snapshot": null,
+    "days_recorded": 19,
+    "runs_last_7_days": 0,
+    "captured_last_7_days": null
+  },
+  "worst_lines": [
+    {
+      "mode": "bus",
+      "name": "G",
+      "line_ref": "STIF:Line::C01836:",
+      "measured": 1361,
+      "median_min": 2.2,
+      "p90_min": 24.1
+    },
+    {
+      "mode": "bus",
+      "name": "J",
+      "line_ref": "STIF:Line::C01837:",
+      "measured": 3773,
+      "median_min": 1.3,
+      "p90_min": 22.7
+    },
+    {
+      "mode": "bus",
+      "name": "4403",
+      "line_ref": "STIF:Line::C00982:",
+      "measured": 1689,
+      "median_min": 3.5,
+      "p90_min": 21.2
+    },
+    {
+      "mode": "bus",
+      "name": "486",
+      "line_ref": "STIF:Line::C01821:",
+      "measured": 12832,
+      "median_min": 3.9,
+      "p90_min": 20.0
+    },
+    {
+      "mode": "bus",
+      "name": "488",
+      "line_ref": "STIF:Line::C01327:",
+      "measured": 1582,
+      "median_min": 3.0,
+      "p90_min": 19.2
+    },
+    {
+      "mode": "bus",
+      "name": "TUVIM Centre-Ville",
+      "line_ref": "STIF:Line::C01365:",
+      "measured": 1584,
+      "median_min": 1.2,
+      "p90_min": 18.6
+    },
+    {
+      "mode": "bus",
+      "name": "1",
+      "line_ref": "STIF:Line::C00189:",
+      "measured": 16598,
+      "median_min": 5.1,
+      "p90_min": 18.3
+    },
+    {
+      "mode": "bus",
+      "name": "45",
+      "line_ref": "STIF:Line::C00216:",
+      "measured": 20294,
+      "median_min": 5.1,
+      "p90_min": 17.5
+    },
+    {
+      "mode": "bus",
+      "name": "351",
+      "line_ref": "STIF:Line::C01299:",
+      "measured": 11610,
+      "median_min": 4.8,
+      "p90_min": 17.4
+    },
+    {
+      "mode": "bus",
+      "name": "9517",
+      "line_ref": "STIF:Line::C02835:",
+      "measured": 5181,
+      "median_min": 3.5,
+      "p90_min": 17.0
+    },
+    {
+      "mode": "bus",
+      "name": "7805",
+      "line_ref": "STIF:Line::C01543:",
+      "measured": 6399,
+      "median_min": 3.2,
+      "p90_min": 16.2
+    },
+    {
+      "mode": "bus",
+      "name": "Remplacement RER D",
+      "line_ref": "STIF:Line::C01852:",
+      "measured": 7368,
+      "median_min": 1.0,
+      "p90_min": 16.0
+    },
+    {
+      "mode": "bus",
+      "name": "5314",
+      "line_ref": "STIF:Line::C00112:",
+      "measured": 1327,
+      "median_min": 2.8,
+      "p90_min": 15.7
+    },
+    {
+      "mode": "bus",
+      "name": "7719",
+      "line_ref": "STIF:Line::C00639:",
+      "measured": 1484,
+      "median_min": 4.1,
+      "p90_min": 15.6
+    },
+    {
+      "mode": "bus",
+      "name": "7702",
+      "line_ref": "STIF:Line::C01820:",
+      "measured": 2982,
+      "median_min": 4.6,
+      "p90_min": 14.3
+    }
+  ],
+  "by_hour": [
+    {
+      "hour": 0,
+      "measured": 41205,
+      "lines": 151,
+      "network_p90_min": 3.5,
+      "riders_median_min": 0.9,
+      "riders_p90_min": 4.7,
+      "few_calls": false
+    },
+    {
+      "hour": 1,
+      "measured": 18873,
+      "lines": 99,
+      "network_p90_min": 4.0,
+      "riders_median_min": 0.8,
+      "riders_p90_min": 5.0,
+      "few_calls": true
+    },
+    {
+      "hour": 2,
+      "measured": 6142,
+      "lines": 47,
+      "network_p90_min": 5.6,
+      "riders_median_min": 1.2,
+      "riders_p90_min": 7.3,
+      "few_calls": true
+    },
+    {
+      "hour": 3,
+      "measured": 4162,
+      "lines": 31,
+      "network_p90_min": 5.1,
+      "riders_median_min": 0.9,
+      "riders_p90_min": 6.4,
+      "few_calls": true
+    },
+    {
+      "hour": 4,
+      "measured": 18821,
+      "lines": 160,
+      "network_p90_min": 3.3,
+      "riders_median_min": 0.5,
+      "riders_p90_min": 4.6,
+      "few_calls": true
+    },
+    {
+      "hour": 5,
+      "measured": 122847,
+      "lines": 564,
+      "network_p90_min": 3.4,
+      "riders_median_min": 0.9,
+      "riders_p90_min": 4.0,
+      "few_calls": false
+    },
+    {
+      "hour": 6,
+      "measured": 309245,
+      "lines": 858,
+      "network_p90_min": 3.4,
+      "riders_median_min": 0.9,
+      "riders_p90_min": 4.0,
+      "few_calls": false
+    },
+    {
+      "hour": 7,
+      "measured": 445830,
+      "lines": 1259,
+      "network_p90_min": 4.1,
+      "riders_median_min": 1.0,
+      "riders_p90_min": 4.7,
+      "few_calls": false
+    },
+    {
+      "hour": 8,
+      "measured": 426458,
+      "lines": 1200,
+      "network_p90_min": 5.5,
+      "riders_median_min": 1.4,
+      "riders_p90_min": 6.5,
+      "few_calls": false
+    },
+    {
+      "hour": 9,
+      "measured": 323809,
+      "lines": 875,
+      "network_p90_min": 4.4,
+      "riders_median_min": 1.3,
+      "riders_p90_min": 5.7,
+      "few_calls": false
+    },
+    {
+      "hour": 10,
+      "measured": 258010,
+      "lines": 681,
+      "network_p90_min": 4.3,
+      "riders_median_min": 1.2,
+      "riders_p90_min": 5.2,
+      "few_calls": false
+    },
+    {
+      "hour": 11,
+      "measured": 258595,
+      "lines": 710,
+      "network_p90_min": 4.5,
+      "riders_median_min": 1.3,
+      "riders_p90_min": 5.4,
+      "few_calls": false
+    },
+    {
+      "hour": 12,
+      "measured": 280958,
+      "lines": 824,
+      "network_p90_min": 5.0,
+      "riders_median_min": 1.4,
+      "riders_p90_min": 6.4,
+      "few_calls": false
+    },
+    {
+      "hour": 13,
+      "measured": 279874,
+      "lines": 774,
+      "network_p90_min": 5.2,
+      "riders_median_min": 1.4,
+      "riders_p90_min": 6.5,
+      "few_calls": false
+    },
+    {
+      "hour": 14,
+      "measured": 278218,
+      "lines": 692,
+      "network_p90_min": 5.2,
+      "riders_median_min": 1.4,
+      "riders_p90_min": 6.5,
+      "few_calls": false
+    },
+    {
+      "hour": 15,
+      "measured": 302900,
+      "lines": 818,
+      "network_p90_min": 5.0,
+      "riders_median_min": 1.6,
+      "riders_p90_min": 6.6,
+      "few_calls": false
+    },
+    {
+      "hour": 16,
+      "measured": 395047,
+      "lines": 1160,
+      "network_p90_min": 5.7,
+      "riders_median_min": 1.7,
+      "riders_p90_min": 7.4,
+      "few_calls": false
+    },
+    {
+      "hour": 17,
+      "measured": 469609,
+      "lines": 1292,
+      "network_p90_min": 6.8,
+      "riders_median_min": 2.2,
+      "riders_p90_min": 9.1,
+      "few_calls": false
+    },
+    {
+      "hour": 18,
+      "measured": 460061,
+      "lines": 1067,
+      "network_p90_min": 7.0,
+      "riders_median_min": 2.2,
+      "riders_p90_min": 9.5,
+      "few_calls": false
+    },
+    {
+      "hour": 19,
+      "measured": 397450,
+      "lines": 853,
+      "network_p90_min": 4.9,
+      "riders_median_min": 1.5,
+      "riders_p90_min": 7.0,
+      "few_calls": false
+    },
+    {
+      "hour": 20,
+      "measured": 283968,
+      "lines": 710,
+      "network_p90_min": 4.1,
+      "riders_median_min": 1.3,
+      "riders_p90_min": 5.7,
+      "few_calls": false
+    },
+    {
+      "hour": 21,
+      "measured": 187393,
+      "lines": 527,
+      "network_p90_min": 3.6,
+      "riders_median_min": 1.1,
+      "riders_p90_min": 5.0,
+      "few_calls": false
+    },
+    {
+      "hour": 22,
+      "measured": 121830,
+      "lines": 360,
+      "network_p90_min": 3.7,
+      "riders_median_min": 1.1,
+      "riders_p90_min": 4.8,
+      "few_calls": false
+    },
+    {
+      "hour": 23,
+      "measured": 70206,
+      "lines": 227,
+      "network_p90_min": 3.8,
+      "riders_median_min": 1.0,
+      "riders_p90_min": 5.0,
+      "few_calls": false
+    }
+  ],
+  "not_measured": [
+    {
+      "name": "T9",
+      "line_ref": "STIF:Line::C02317:",
+      "mode": "tram",
+      "measured": 31745,
+      "reason": "frequent line: delay vs the timetable grows all day but trams keep passing every few minutes (headway test, Dec 7)"
+    },
+    {
+      "name": "TER Centre - Val de Loire",
+      "line_ref": "STIF:Line::C01744:",
+      "mode": "rail",
+      "measured": 2805,
+      "reason": "reports a delay so rarely that its p90 is 0: it would look perfect, so it is not ranked"
+    },
+    {
+      "name": "4626",
+      "line_ref": "STIF:Line::C02316:",
+      "mode": "bus",
+      "measured": 1686,
+      "reason": "reports a delay so rarely that its p90 is 0: it would look perfect, so it is not ranked"
+    },
+    {
+      "name": "TER Hauts-de-France",
+      "line_ref": "STIF:Line::C02372:",
+      "mode": "rail",
+      "measured": 1518,
+      "reason": "reports a delay so rarely that its p90 is 0: it would look perfect, so it is not ranked"
+    },
+    {
+      "name": "TàD Eaubonne Domont",
+      "line_ref": "STIF:Line::C02422:",
+      "mode": "bus",
+      "measured": 1343,
+      "reason": "on demand: no fixed timetable"
+    }
+  ],
+  "coverage": {
+    "gold_days": 2,
+    "calls": 3280486,
+    "measured_share": 0.297,
+    "not_measured_note": "RATP metro, buses and trams send no timetable, they run on frequency: no delay to measure (regularity comes later)"
+  },
+  "rules": {
+    "min_measured": 1200,
+    "share_zero_max": 0.8,
+    "p90": "1 call in 10 is later than this"
+  }
+}
